@@ -1,0 +1,235 @@
+import express from "express";
+import prisma from "./db.js";
+
+const app = express();
+const PORT = 3000;
+
+app.use(express.json());
+
+// GET all stories
+app.get("/api/stories", async (req, res) => {
+  try {
+    const stories = await prisma.story.findMany();
+
+    res.json(stories);
+  } catch (error) {
+    res.status(500).json({ error: "Could not fetch stories" });
+  }
+});
+
+// CREATE a story
+app.post("/api/stories", async (req, res) => {
+  try {
+    const { title, summary } = req.body;
+
+    if (!title) {
+      return res.status(400).json({ error: "Title is required" });
+    }
+
+    const story = await prisma.story.create({
+      data: {
+        title,
+        summary,
+      },
+    });
+
+    res.status(201).json(story);
+  } catch (error) {
+    res.status(500).json({ error: "Could not create story" });
+  }
+});
+
+// UPDATE a story
+app.patch("/api/stories/:id", async (req, res) => {
+  try {
+    const storyId = Number(req.params.id);
+    const { title, summary, startSceneId } = req.body;
+
+    const story = await prisma.story.findUnique({
+      where: { id: storyId },
+    });
+
+    if (!story) {
+      return res.status(404).json({ error: "Story not found" });
+    }
+
+    if (startSceneId !== undefined) {
+      const scene = await prisma.scene.findUnique({
+        where: { id: Number(startSceneId) },
+      });
+
+      if (!scene || scene.storyId !== storyId) {
+        return res.status(400).json({
+          error: "Starting scene must belong to this story",
+        });
+      }
+    }
+
+    const updatedStory = await prisma.story.update({
+      where: { id: storyId },
+      data: {
+        ...(title !== undefined && { title }),
+        ...(summary !== undefined && { summary }),
+        ...(startSceneId !== undefined && {
+          startSceneId: Number(startSceneId),
+        }),
+      },
+    });
+
+    res.json(updatedStory);
+  } catch (error) {
+    res.status(500).json({ error: "Could not update story" });
+  }
+});
+
+// CREATE a scene
+app.post("/api/stories/:id/scenes", async (req, res) => {
+  try {
+    const storyId = Number(req.params.id);
+    const { title, body, isEnding } = req.body;
+
+    if (!title || !body) {
+      return res.status(400).json({
+        error: "Title and body are required",
+      });
+    }
+
+    const story = await prisma.story.findUnique({
+      where: { id: storyId },
+    });
+
+    if (!story) {
+      return res.status(404).json({ error: "Story not found" });
+    }
+
+    const scene = await prisma.scene.create({
+      data: {
+        title,
+        body,
+        isEnding: isEnding ?? false,
+        storyId,
+      },
+    });
+
+    res.status(201).json(scene);
+  } catch (error) {
+    res.status(500).json({ error: "Could not create scene" });
+  }
+});
+
+// GET scenes belonging to a story
+app.get("/api/stories/:id/scenes", async (req, res) => {
+  try {
+    const storyId = Number(req.params.id);
+
+    const scenes = await prisma.scene.findMany({
+      where: { storyId },
+    });
+
+    res.json(scenes);
+  } catch (error) {
+    res.status(500).json({ error: "Could not fetch scenes" });
+  }
+});
+
+// UPDATE a scene
+app.patch("/api/scenes/:id", async (req, res) => {
+  try {
+    const sceneId = Number(req.params.id);
+    const { title, body, isEnding } = req.body;
+
+    const scene = await prisma.scene.findUnique({
+      where: { id: sceneId },
+    });
+
+    if (!scene) {
+      return res.status(404).json({ error: "Scene not found" });
+    }
+
+    const updatedScene = await prisma.scene.update({
+      where: { id: sceneId },
+      data: {
+        ...(title !== undefined && { title }),
+        ...(body !== undefined && { body }),
+        ...(isEnding !== undefined && { isEnding }),
+      },
+    });
+
+    res.json(updatedScene);
+  } catch (error) {
+    res.status(500).json({ error: "Could not update scene" });
+  }
+});
+
+// CREATE a choice
+app.post("/api/scenes/:id/choices", async (req, res) => {
+  try {
+    const fromSceneId = Number(req.params.id);
+    const { text, toSceneId } = req.body;
+
+    if (!text || !toSceneId) {
+      return res.status(400).json({
+        error: "Choice text and destination scene are required",
+      });
+    }
+
+    const fromScene = await prisma.scene.findUnique({
+      where: { id: fromSceneId },
+    });
+
+    if (!fromScene) {
+      return res.status(404).json({ error: "Source scene not found" });
+    }
+
+    const toScene = await prisma.scene.findUnique({
+      where: { id: Number(toSceneId) },
+    });
+
+    if (!toScene) {
+      return res.status(404).json({ error: "Destination scene not found" });
+    }
+
+    if (fromScene.storyId !== toScene.storyId) {
+      return res.status(400).json({
+        error: "Both scenes must belong to the same story",
+      });
+    }
+
+    const choice = await prisma.choice.create({
+      data: {
+        text,
+        fromSceneId,
+        toSceneId: Number(toSceneId),
+      },
+    });
+
+    res.status(201).json(choice);
+  } catch (error) {
+    res.status(500).json({ error: "Could not create choice" });
+  }
+});
+
+// GET choices belonging to a scene
+app.get("/api/scenes/:id/choices", async (req, res) => {
+  try {
+    const sceneId = Number(req.params.id);
+
+    const choices = await prisma.choice.findMany({
+      where: { fromSceneId: sceneId },
+    });
+
+    res.json(choices);
+  } catch (error) {
+    res.status(500).json({ error: "Could not fetch choices" });
+  }
+});
+
+// Homepage
+app.get("/", (req, res) => {
+  res.send("Interactive Fiction API is running!");
+});
+
+// Start server
+app.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
+});

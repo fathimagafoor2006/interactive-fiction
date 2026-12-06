@@ -1,0 +1,93 @@
+### Get all stories
+GET http://localhost:3000/api/stories
+
+
+### Update story and set starting scene
+PATCH http://localhost:3000/api/stories/1
+Content-Type: application/json
+
+{
+  "startSceneId": 1
+}
+
+
+### Get scenes from a story
+GET http://localhost:3000/api/stories/1/scenes
+
+
+### Update the Hidden Cave
+PATCH http://localhost:3000/api/scenes/2
+Content-Type: application/json
+
+{
+  "title": "The Secret Cave",
+  "body": "You discover an ancient secret hidden inside the cave.",
+  "isEnding": false
+}
+
+
+### Get choices from the forest
+GET http://localhost:3000/api/scenes/1/choices
+
+
+### Create a story (initial setup only)
+POST http://localhost:3000/api/stories
+Content-Type: application/json
+
+{
+  "title": "The Lost Kingdom",
+  "summary": "An adventure in a mysterious kingdom."
+}
+
+
+### Create the first scene (initial setup only)
+POST http://localhost:3000/api/stories/1/scenes
+Content-Type: application/json
+
+{
+  "title": "The Mysterious Forest",
+  "body": "You wake up in a dark forest. There are two paths in front of you.",
+  "isEnding": false
+}
+
+
+### Create the Hidden Cave (initial setup only)
+POST http://localhost:3000/api/stories/1/scenes
+Content-Type: application/json
+
+{
+  "title": "The Hidden Cave",
+  "body": "You discover a mysterious cave.",
+  "isEnding": false
+}
+
+
+### Create the Ancient Castle (initial setup only)
+POST http://localhost:3000/api/stories/1/scenes
+Content-Type: application/json
+
+{
+  "title": "The Ancient Castle",
+  "body": "You find an abandoned castle.",
+  "isEnding": false
+}
+
+
+### Create left path choice (initial setup only)
+POST http://localhost:3000/api/scenes/1/choices
+Content-Type: application/json
+
+{
+  "text": "Follow the left path",
+  "toSceneId": 2
+}
+
+
+### Create right path choice (initial setup only)
+POST http://localhost:3000/api/scenes/1/choices
+Content-Type: application/json
+
+{
+  "text": "Follow the right path",
+  "toSceneId": 3
+}

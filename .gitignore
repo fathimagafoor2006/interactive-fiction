@@ -1,0 +1,11 @@
+node_modules/
+
+# Environment variables
+.env
+
+# Local database
+dev.db
+dev.db-journal
+
+# Generated Prisma files
+/generated/prisma
