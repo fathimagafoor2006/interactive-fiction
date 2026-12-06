@@ -118,3 +118,11 @@ Content-Type: application/json
 
 ### Delete temporary choice
 DELETE http://localhost:3000/api/choices/3
+
+### Start a new playthrough
+POST http://localhost:3000/api/plays
+Content-Type: application/json
+
+{
+  "storyId": 1
+}

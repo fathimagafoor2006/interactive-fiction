@@ -298,6 +298,55 @@ app.get("/", (req, res) => {
   res.send("Interactive Fiction API is running!");
 });
 
+// START a new playthrough
+app.post("/api/plays", async (req, res) => {
+  try {
+    const { storyId } = req.body;
+
+    if (!Number.isInteger(storyId) || storyId <= 0) {
+      return res.status(400).json({ error: "Valid story ID is required" });
+    }
+
+    const story = await prisma.story.findUnique({
+      where: { id: storyId },
+      include: { startScene: true },
+    });
+
+    if (!story) {
+      return res.status(404).json({ error: "Story not found" });
+    }
+
+    if (!story.startScene) {
+      return res.status(400).json({
+        error: "This story does not have a starting scene",
+      });
+    }
+
+    const play = await prisma.play.create({
+      data: {
+        storyId: story.id,
+        sceneId: story.startScene.id,
+      },
+      include: {
+  scene: {
+    select: {
+      id: true,
+      title: true,
+      body: true,
+      isEnding: true,
+      storyId: true,
+    },
+  },
+},
+    });
+
+    res.status(201).json(play);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not start playthrough" });
+  }
+});
+
 // Start server
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
