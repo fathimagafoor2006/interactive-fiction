@@ -17,6 +17,48 @@ app.get("/api/stories", async (req, res) => {
   }
 });
 
+app.get("/api/stories/:id", async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ error: "Invalid story ID" });
+  }
+
+  const story = await prisma.story.findUnique({
+    where: { id },
+    include: { scenes: true },
+  });
+
+  if (!story) {
+    return res.status(404).json({ error: "Story not found" });
+  }
+
+  res.json(story);
+});
+
+// Delete a story
+app.delete("/api/stories/:id", async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ error: "Invalid story ID" });
+  }
+
+  const story = await prisma.story.findUnique({
+    where: { id },
+  });
+
+  if (!story) {
+    return res.status(404).json({ error: "Story not found" });
+  }
+
+  await prisma.story.delete({
+    where: { id },
+  });
+
+  res.status(204).send();
+});
+
 // CREATE a story
 app.post("/api/stories", async (req, res) => {
   try {
@@ -221,6 +263,33 @@ app.get("/api/scenes/:id/choices", async (req, res) => {
     res.json(choices);
   } catch (error) {
     res.status(500).json({ error: "Could not fetch choices" });
+  }
+});
+
+// DELETE a choice
+app.delete("/api/choices/:id", async (req, res) => {
+  try {
+    const choiceId = Number(req.params.id);
+
+    if (!Number.isInteger(choiceId) || choiceId <= 0) {
+      return res.status(400).json({ error: "Invalid choice ID" });
+    }
+
+    const choice = await prisma.choice.findUnique({
+      where: { id: choiceId },
+    });
+
+    if (!choice) {
+      return res.status(404).json({ error: "Choice not found" });
+    }
+
+    await prisma.choice.delete({
+      where: { id: choiceId },
+    });
+
+    res.status(204).send();
+  } catch (error) {
+    res.status(500).json({ error: "Could not delete choice" });
   }
 });
 

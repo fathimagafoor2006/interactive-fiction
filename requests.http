@@ -91,3 +91,30 @@ Content-Type: application/json
   "text": "Follow the right path",
   "toSceneId": 3
 }
+
+### Get one story with its scenes
+GET http://localhost:3000/api/stories/1
+
+### Create a temporary story
+POST http://localhost:3000/api/stories
+Content-Type: application/json
+
+{
+  "title": "Temporary Story",
+  "summary": "This story is only for testing DELETE."
+}
+
+### Delete temporary story
+DELETE http://localhost:3000/api/stories/2
+
+### Create a temporary choice
+POST http://localhost:3000/api/scenes/1/choices
+Content-Type: application/json
+
+{
+  "text": "Temporary test choice",
+  "toSceneId": 2
+}
+
+### Delete temporary choice
+DELETE http://localhost:3000/api/choices/3
