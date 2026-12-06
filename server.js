@@ -124,6 +124,111 @@ app.patch("/api/stories/:id", async (req, res) => {
   }
 });
 
+// PUBLISH a story
+app.post("/api/stories/:id/publish", async (req, res) => {
+  try {
+    const storyId = Number(req.params.id);
+
+    if (!Number.isInteger(storyId) || storyId <= 0) {
+      return res.status(400).json({ error: "Valid story ID is required" });
+    }
+
+    // Get the story with its scenes and choices
+    const story = await prisma.story.findUnique({
+      where: { id: storyId },
+      include: {
+        scenes: {
+          include: {
+            outgoingChoices: true,
+          },
+        },
+      },
+    });
+
+    if (!story) {
+      return res.status(404).json({ error: "Story not found" });
+    }
+
+    // Check 1: Starting scene exists
+    if (!story.startSceneId) {
+      await prisma.story.update({
+        where: { id: storyId },
+        data: { published: false },
+      });
+      return res.status(409).json({
+        error: "This story cannot be published",
+        details: {
+          unreachable: story.scenes.map(({ id, title }) => ({ id, title })),
+          deadEnds: [],
+        },
+      });
+    }
+
+    // Check 2: Find all reachable scenes using BFS
+    const visited = new Set();
+    const queue = [story.startSceneId];
+
+    while (queue.length > 0) {
+      const currentSceneId = queue.shift();
+
+      if (visited.has(currentSceneId)) {
+        continue;
+      }
+
+      visited.add(currentSceneId);
+
+      const currentScene = story.scenes.find(
+        (scene) => scene.id === currentSceneId
+      );
+
+      if (currentScene) {
+        for (const choice of currentScene.outgoingChoices) {
+          if (!visited.has(choice.toSceneId)) {
+            queue.push(choice.toSceneId);
+          }
+        }
+      }
+    }
+
+    // Find unreachable scenes
+    const unreachable = story.scenes
+      .filter((scene) => !visited.has(scene.id))
+      .map(({ id, title }) => ({ id, title }));
+
+    // Check 3: Find dead ends
+    const deadEnds = story.scenes
+      .filter((scene) => !scene.isEnding && scene.outgoingChoices.length === 0)
+      .map(({ id, title }) => ({ id, title }));
+
+    // Refuse publication if the graph is broken
+    if (unreachable.length > 0 || deadEnds.length > 0) {
+      await prisma.story.update({
+        where: { id: storyId },
+        data: { published: false },
+      });
+
+      return res.status(409).json({
+        error: "This story cannot be published",
+        details: {
+          unreachable,
+          deadEnds,
+        },
+      });
+    }
+
+    // Publish the story
+    const publishedStory = await prisma.story.update({
+      where: { id: storyId },
+      data: { published: true },
+    });
+
+    res.status(200).json(publishedStory);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not publish story" });
+  }
+});
+
 // CREATE a scene
 app.post("/api/stories/:id/scenes", async (req, res) => {
   try {
@@ -328,16 +433,16 @@ app.post("/api/plays", async (req, res) => {
         sceneId: story.startScene.id,
       },
       include: {
-  scene: {
-    select: {
-      id: true,
-      title: true,
-      body: true,
-      isEnding: true,
-      storyId: true,
-    },
-  },
-},
+        scene: {
+          select: {
+            id: true,
+            title: true,
+            body: true,
+            isEnding: true,
+            storyId: true,
+          },
+        },
+      },
     });
 
     res.status(201).json(play);

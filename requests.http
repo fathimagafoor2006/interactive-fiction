@@ -148,3 +148,80 @@ Content-Type: application/json
 
 ### Check current playthrough after rejected choice
 GET http://localhost:3000/api/plays/2
+
+### Try to publish The Lost Kingdom
+POST http://localhost:3000/api/stories/1/publish
+
+### Mark Secret Cave as an ending
+PATCH http://localhost:3000/api/scenes/2
+Content-Type: application/json
+
+{
+  "isEnding": true
+}
+
+### Mark Ancient Castle as an ending
+PATCH http://localhost:3000/api/scenes/3
+Content-Type: application/json
+
+{
+  "isEnding": true
+}
+
+### Publish The Lost Kingdom
+POST http://localhost:3000/api/stories/1/publish
+
+### Create an unreachable scene
+POST http://localhost:3000/api/stories/1/scenes
+Content-Type: application/json
+
+{
+  "title": "The Hidden Tower",
+  "body": "You discover a mysterious tower."
+}
+
+### Mark Hidden Tower as an ending
+PATCH http://localhost:3000/api/scenes/5
+Content-Type: application/json
+
+{
+  "isEnding": true
+}
+
+### Test unreachable scene validation
+POST http://localhost:3000/api/stories/1/publish
+
+### Mark the duplicate Hidden Tower as an ending
+PATCH http://localhost:3000/api/scenes/4
+Content-Type: application/json
+
+{
+  "isEnding": true
+}
+
+### Test unreachable scenes again
+POST http://localhost:3000/api/stories/1/publish
+
+### Check story publishing status
+GET http://localhost:3000/api/stories/1
+
+### Try publishing the invalid story again
+POST http://localhost:3000/api/stories/1/publish
+
+### Check publishing status
+GET http://localhost:3000/api/stories/1
+
+### Create a temporary story for testing
+POST http://localhost:3000/api/stories
+Content-Type: application/json
+
+{
+  "title": "Test Story",
+  "summary": "Testing the missing starting scene."
+}
+
+### Try publishing a story without a starting scene
+POST http://localhost:3000/api/stories/3/publish
+
+### Check temporary story publishing status
+GET http://localhost:3000/api/stories/3
