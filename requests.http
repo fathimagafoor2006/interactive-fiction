@@ -126,3 +126,25 @@ Content-Type: application/json
 {
   "storyId": 1
 }
+
+### Get an existing playthrough
+GET http://localhost:3000/api/plays/2
+
+### Advance playthrough using a valid choice
+POST http://localhost:3000/api/plays/2/choices
+Content-Type: application/json
+
+{
+  "choiceId": 1
+}
+
+### Try an invalid choice
+POST http://localhost:3000/api/plays/2/choices
+Content-Type: application/json
+
+{
+  "choiceId": 2
+}
+
+### Check current playthrough after rejected choice
+GET http://localhost:3000/api/plays/2

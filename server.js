@@ -347,6 +347,102 @@ app.post("/api/plays", async (req, res) => {
   }
 });
 
+// GET an existing playthrough
+app.get("/api/plays/:id", async (req, res) => {
+  try {
+    const playId = Number(req.params.id);
+
+    if (!Number.isInteger(playId) || playId <= 0) {
+      return res.status(400).json({ error: "Valid play ID is required" });
+    }
+
+    const play = await prisma.play.findUnique({
+      where: { id: playId },
+      include: {
+        scene: {
+          include: {
+            outgoingChoices: {
+              include: {
+                toScene: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!play) {
+      return res.status(404).json({ error: "Playthrough not found" });
+    }
+
+    res.status(200).json(play);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not retrieve playthrough" });
+  }
+});
+
+// ADVANCE a playthrough to the next scene
+app.post("/api/plays/:id/choices", async (req, res) => {
+  try {
+    const playId = Number(req.params.id);
+    const { choiceId } = req.body;
+
+    if (!Number.isInteger(playId) || playId <= 0) {
+      return res.status(400).json({ error: "Valid play ID is required" });
+    }
+
+    if (!Number.isInteger(choiceId) || choiceId <= 0) {
+      return res.status(400).json({ error: "Valid choice ID is required" });
+    }
+
+    // Find the playthrough
+    const play = await prisma.play.findUnique({
+      where: { id: playId },
+    });
+
+    if (!play) {
+      return res.status(404).json({ error: "Playthrough not found" });
+    }
+
+    // Find the selected choice
+    const choice = await prisma.choice.findUnique({
+      where: { id: choiceId },
+      include: {
+        fromScene: true,
+        toScene: true,
+      },
+    });
+
+    if (!choice) {
+      return res.status(404).json({ error: "Choice not found" });
+    }
+
+    // Check that the choice belongs to the current scene
+    if (choice.fromSceneId !== play.sceneId) {
+      return res.status(409).json({
+        error: "This choice does not belong to the current scene",
+      });
+    }
+
+    // Move the playthrough to the destination scene
+    const updatedPlay = await prisma.play.update({
+      where: { id: playId },
+      data: {
+        sceneId: choice.toSceneId,
+      },
+      include: {
+        scene: true,
+      },
+    });
+
+    res.status(200).json(updatedPlay);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not advance playthrough" });
+  }
+});
+
 // Start server
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
