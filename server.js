@@ -5,6 +5,7 @@ const app = express();
 const PORT = 3000;
 
 app.use(express.json());
+app.use(express.static("public"));
 
 // GET all stories
 app.get("/api/stories", async (req, res) => {

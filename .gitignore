@@ -5,7 +5,10 @@ node_modules/
 
 # Local database
 dev.db
+dev-backup.db
+test.db
 dev.db-journal
+test.db-journal
 
 # Generated Prisma files
 /generated/prisma

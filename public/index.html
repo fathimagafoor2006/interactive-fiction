@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive Fiction</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <header>
+      <h1>Interactive Fiction</h1>
+      <p>Create and explore your own stories.</p>
+    </header>
+
+    <main>
+      <!-- Story List -->
+      <section id="story-list">
+        <h2>My Stories</h2>
+
+        <button id="create-story-btn">Create a Story</button>
+
+        <div id="stories-container">
+          <!-- Stories will appear here -->
+        </div>
+      </section>
+
+      <!-- Story Editor -->
+      <section id="story-editor" hidden>
+        <button id="back-to-stories-btn">← Back to Stories</button>
+
+        <h2>Edit Story</h2>
+
+        <!-- Story Information Form -->
+        <form id="story-form">
+          <label for="story-title">Story Title</label>
+
+          <input
+            type="text"
+            id="story-title"
+            placeholder="Enter story title"
+            required
+          />
+
+          <label for="story-summary">Story Description</label>
+
+          <textarea
+            id="story-summary"
+            placeholder="Describe your story"
+          ></textarea>
+
+          <button type="submit">Save Story</button>
+        </form>
+
+        <!-- Scenes Section -->
+        <div id="scenes-section">
+          <h3>Scenes</h3>
+
+          <!-- Add Scene Button -->
+          <button id="add-scene-btn" type="button">
+            + Add New Scene
+          </button>
+
+          <!-- Create Scene Form -->
+          <form id="scene-form" hidden>
+            <h4>Create a New Scene</h4>
+
+            <label for="scene-title">Scene Title</label>
+
+            <input
+              type="text"
+              id="scene-title"
+              placeholder="Enter scene title"
+              required
+            />
+
+            <label for="scene-body">Scene Content</label>
+
+            <textarea
+              id="scene-body"
+              placeholder="Write what happens in this scene..."
+              required
+            ></textarea>
+
+            <label class="checkbox-label" for="scene-ending">
+              <input type="checkbox" id="scene-ending" />
+              This is an ending scene
+            </label>
+
+            <button type="submit">Save Scene</button>
+
+            <button type="button" id="cancel-scene-btn">
+              Cancel
+            </button>
+          </form>
+
+          <!-- Existing Scenes -->
+          <div id="scenes-container">
+            <!-- Scenes will appear here -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

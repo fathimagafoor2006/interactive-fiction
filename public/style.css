@@ -1,0 +1,308 @@
+/* General reset */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  font-size: 21px;
+  background-color: #f4f4f9;
+  color: #333;
+}
+
+/* Header */
+
+header {
+  background-color: #c354ad;
+  color: white;
+  text-align: center;
+  padding: 45px 20px;
+}
+
+header h1 {
+  font-size: 46px;
+  margin-bottom: 12px;
+}
+
+header p {
+  color: #fce8f8;
+  font-size: 20px;
+}
+
+/* Main content */
+
+main {
+  width: 100%;
+  max-width: none;
+  margin: 30px auto;
+  padding: 20px;
+}
+
+section {
+  width: 100%;
+  background-color: white;
+  padding: 35px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+h2 {
+  margin-bottom: 28px;
+  font-size: 36px;
+}
+
+/* Buttons */
+
+button {
+  background-color: #f949e7;
+  color: white;
+  border: none;
+  padding: 17px 28px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 20px;
+  transition: background-color 0.2s;
+}
+
+button:hover {
+  background-color: #d441c1;
+}
+
+/* Story list */
+
+#stories-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 30px;
+  margin-top: 30px;
+}
+
+.story-card {
+  background-color: #fafaff;
+  border: 1px solid #e3e3f0;
+  border-radius: 12px;
+  padding: 32px;
+  min-height: 210px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.story-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.story-card h3 {
+  font-size: 29px;
+  margin-bottom: 14px;
+  color: #d52da5;
+}
+
+.story-card h4 {
+  font-size: 27px;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.story-card p {
+  font-size: 21px;
+  line-height: 1.7;
+  margin-bottom: 12px;
+  color: #555;
+}
+
+/* Story status badge */
+
+.story-card p:last-child {
+  display: inline-block;
+  background-color: #eeeeff;
+  color: #e434b5;
+  padding: 9px 15px;
+  border-radius: 15px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+/* Story editor */
+
+#story-editor {
+  width: 100%;
+  max-width: none;
+}
+
+#story-editor h2 {
+  margin-top: 30px;
+  margin-bottom: 30px;
+}
+
+#story-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+  max-width: none;
+  margin-top: 25px;
+}
+
+#story-form label {
+  font-weight: bold;
+  color: #555;
+  font-size: 22px;
+  margin-top: 10px;
+}
+
+#story-form input,
+#story-form textarea {
+  width: 100%;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 22px;
+}
+
+#story-form textarea {
+  min-height: 200px;
+  resize: vertical;
+}
+
+#story-form button {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+
+/* Scenes section */
+
+#scenes-section {
+  width: 100%;
+  margin-top: 45px;
+}
+
+#scenes-section h3 {
+  font-size: 32px;
+  margin-bottom: 25px;
+}
+
+#scenes-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+#scenes-container .story-card {
+  width: 100%;
+  padding: 32px;
+}
+
+#scenes-container .story-card h4 {
+  font-size: 27px;
+}
+
+#scenes-container .story-card p {
+  font-size: 21px;
+}
+
+/* Back button */
+
+#back-to-stories-btn {
+  margin-bottom: 15px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 700px) {
+  main {
+    padding: 10px;
+  }
+
+  section {
+    padding: 20px;
+  }
+
+  #stories-container {
+    grid-template-columns: 1fr;
+  }
+
+  .story-card h3 {
+    font-size: 24px;
+  }
+
+  .story-card p {
+    font-size: 18px;
+  }
+
+  #story-form input,
+  #story-form textarea {
+    font-size: 18px;
+  }
+}
+
+/* Create Scene Form */
+
+#scene-form {
+  width: 100%;
+  margin-top: 25px;
+  margin-bottom: 30px;
+  padding: 30px;
+  background-color: #fff5fc;
+  border: 2px solid #f3c5e9;
+  border-radius: 12px;
+}
+
+#scene-form h4 {
+  font-size: 30px;
+  color: #d52da5;
+  margin-bottom: 25px;
+}
+
+#scene-form label {
+  display: block;
+  font-size: 22px;
+  font-weight: bold;
+  margin-top: 20px;
+  margin-bottom: 10px;
+  color: #555;
+}
+
+#scene-form input[type="text"],
+#scene-form textarea {
+  display: block;
+  width: 100%;
+  padding: 20px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 21px;
+  margin-bottom: 20px;
+}
+
+#scene-form textarea {
+  min-height: 220px;
+  resize: vertical;
+}
+
+#scene-form .checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 21px;
+  cursor: pointer;
+  margin: 20px 0;
+}
+
+#scene-ending {
+  width: 25px;
+  height: 25px;
+  accent-color: #f949e7;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+#scene-form button {
+  font-size: 20px;
+  padding: 17px 30px;
+  margin: 10px 10px 0 0;
+}
