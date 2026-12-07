@@ -306,3 +306,34 @@ button:hover {
   padding: 17px 30px;
   margin: 10px 10px 0 0;
 }
+
+/* Choice form */
+
+#scenes-container form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 20px;
+  align-items: center;
+}
+
+#scenes-container form input,
+#scenes-container form select {
+  padding: 16px;
+  font-size: 19px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  min-width: 280px;
+  flex: 1;
+}
+
+#scenes-container form button {
+  padding: 16px 25px;
+  font-size: 19px;
+}
+
+#scenes-container h5 {
+  font-size: 21px;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}

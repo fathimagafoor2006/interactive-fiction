@@ -27,328 +27,475 @@ let editingSceneId = null;
 
 // Display all stories
 async function loadStories() {
-  storiesContainer.innerHTML = "<p>Loading stories...</p>";
+    storiesContainer.innerHTML = "<p>Loading stories...</p>";
 
-  try {
-    const response = await fetch("/api/stories");
+    try {
+        const response = await fetch("/api/stories");
 
-    if (!response.ok) {
-      throw new Error("Could not load stories");
+        if (!response.ok) {
+            throw new Error("Could not load stories");
+        }
+
+        const stories = await response.json();
+
+        storiesContainer.innerHTML = "";
+
+        if (stories.length === 0) {
+            storiesContainer.innerHTML =
+                "<p>No stories yet. Create your first story!</p>";
+            return;
+        }
+
+        stories.forEach((story) => {
+            const storyCard = document.createElement("div");
+            storyCard.classList.add("story-card");
+
+            const title = document.createElement("h3");
+            title.textContent = story.title;
+
+            const summary = document.createElement("p");
+            summary.textContent =
+                story.summary || "No description available.";
+
+            const status = document.createElement("p");
+            status.textContent = story.published ? "Published" : "Draft";
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit Story";
+
+            editButton.addEventListener("click", () => {
+                openStoryEditor(story.id);
+            });
+
+            storyCard.append(title, summary, status, editButton);
+            storiesContainer.appendChild(storyCard);
+        });
+    } catch (error) {
+        storiesContainer.innerHTML =
+            "<p>Something went wrong while loading stories.</p>";
+
+        console.error(error);
     }
-
-    const stories = await response.json();
-
-    storiesContainer.innerHTML = "";
-
-    if (stories.length === 0) {
-      storiesContainer.innerHTML =
-        "<p>No stories yet. Create your first story!</p>";
-      return;
-    }
-
-    stories.forEach((story) => {
-      const storyCard = document.createElement("div");
-      storyCard.classList.add("story-card");
-
-      const title = document.createElement("h3");
-      title.textContent = story.title;
-
-      const summary = document.createElement("p");
-      summary.textContent =
-        story.summary || "No description available.";
-
-      const status = document.createElement("p");
-      status.textContent = story.published ? "Published" : "Draft";
-
-      const editButton = document.createElement("button");
-      editButton.textContent = "Edit Story";
-
-      editButton.addEventListener("click", () => {
-        openStoryEditor(story.id);
-      });
-
-      storyCard.append(title, summary, status, editButton);
-      storiesContainer.appendChild(storyCard);
-    });
-  } catch (error) {
-    storiesContainer.innerHTML =
-      "<p>Something went wrong while loading stories.</p>";
-
-    console.error(error);
-  }
 }
 
 // Create a new story
 async function createStory() {
-  const title = prompt("Enter your story title:");
+    const title = prompt("Enter your story title:");
 
-  if (!title || !title.trim()) {
-    return;
-  }
-
-  try {
-    const response = await fetch("/api/stories", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        title: title.trim(),
-      }),
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.error || "Could not create story");
+    if (!title || !title.trim()) {
+        return;
     }
 
-    alert("Story created successfully!");
+    try {
+        const response = await fetch("/api/stories", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                title: title.trim(),
+            }),
+        });
 
-    await loadStories();
-    await openStoryEditor(result.id);
-  } catch (error) {
-    alert(error.message);
-    console.error(error);
-  }
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Could not create story");
+        }
+
+        alert("Story created successfully!");
+
+        await loadStories();
+        await openStoryEditor(result.id);
+    } catch (error) {
+        alert(error.message);
+        console.error(error);
+    }
 }
 
 // Open the story editor
 async function openStoryEditor(storyId) {
-  try {
-    const response = await fetch(`/api/stories/${storyId}`);
-    const story = await response.json();
+    try {
+        const response = await fetch(`/api/stories/${storyId}`);
+        const story = await response.json();
 
-    if (!response.ok) {
-      throw new Error(story.error || "Could not load story");
+        if (!response.ok) {
+            throw new Error(story.error || "Could not load story");
+        }
+
+        currentStoryId = storyId;
+
+        storyTitle.value = story.title;
+        storySummary.value = story.summary || "";
+
+        storyList.hidden = true;
+        storyEditor.hidden = false;
+
+        resetSceneForm();
+
+        await loadScenes(storyId);
+    } catch (error) {
+        alert(error.message);
+        console.error(error);
     }
-
-    currentStoryId = storyId;
-
-    storyTitle.value = story.title;
-    storySummary.value = story.summary || "";
-
-    storyList.hidden = true;
-    storyEditor.hidden = false;
-
-    resetSceneForm();
-
-    await loadScenes(storyId);
-  } catch (error) {
-    alert(error.message);
-    console.error(error);
-  }
 }
 
 // Load scenes belonging to a story
 async function loadScenes(storyId) {
-  scenesContainer.innerHTML = "<p>Loading scenes...</p>";
+    scenesContainer.innerHTML = "<p>Loading scenes...</p>";
 
-  try {
-    const response = await fetch(`/api/stories/${storyId}/scenes`);
+    try {
+        const response = await fetch(`/api/stories/${storyId}/scenes`);
 
-    if (!response.ok) {
-      throw new Error("Could not load scenes");
+        if (!response.ok) {
+            throw new Error("Could not load scenes");
+        }
+
+        const scenes = await response.json();
+
+        scenesContainer.innerHTML = "";
+
+        if (scenes.length === 0) {
+            scenesContainer.innerHTML =
+                "<p>No scenes yet. Add your first scene!</p>";
+            return;
+        }
+
+        for (const scene of scenes) {
+            const sceneCard = document.createElement("div");
+            sceneCard.classList.add("story-card");
+
+            const title = document.createElement("h4");
+            title.textContent = scene.title;
+
+            const body = document.createElement("p");
+            body.textContent = scene.body;
+
+            const ending = document.createElement("p");
+            ending.textContent = scene.isEnding
+                ? "Ending scene"
+                : "Normal scene";
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit Scene";
+
+            editButton.addEventListener("click", () => {
+                editScene(scene);
+            });
+
+            sceneCard.append(title, body, ending, editButton);
+
+            // Choices section
+            const choicesSection = document.createElement("div");
+            const choicesTitle = document.createElement("h5");
+            choicesTitle.textContent = "Choices";
+
+            const choicesList = document.createElement("div");
+
+            const choicesResponse = await fetch(
+                `/api/scenes/${scene.id}/choices`
+            );
+
+            if (!choicesResponse.ok) {
+                throw new Error("Could not load choices");
+            }
+
+            const choices = await choicesResponse.json();
+
+            choices.forEach((choice) => {
+                const choiceItem = document.createElement("div");
+
+                const destination = scenes.find(
+                    (item) => item.id === choice.toSceneId
+                );
+
+                const choiceText = document.createElement("span");
+                choiceText.textContent = `${choice.text} → ${destination ? destination.title : "Unknown scene"
+                    }`;
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.type = "button";
+
+                deleteButton.addEventListener("click", async () => {
+                    if (confirm("Are you sure you want to delete this choice?")) {
+                        await deleteChoice(choice.id, storyId);
+                    }
+                });
+
+                choiceItem.append(choiceText, deleteButton);
+                choicesList.appendChild(choiceItem);
+            });
+
+            if (choices.length === 0) {
+                choicesList.textContent = "No choices yet.";
+            }
+
+            choicesSection.append(choicesTitle, choicesList);
+            sceneCard.appendChild(choicesSection);
+
+            // New choice form
+            const choiceForm = document.createElement("form");
+
+            const choiceInput = document.createElement("input");
+            choiceInput.type = "text";
+            choiceInput.placeholder = "Enter choice text";
+            choiceInput.required = true;
+
+            const destinationSelect = document.createElement("select");
+            destinationSelect.required = true;
+
+            destinationSelect.innerHTML =
+                '<option value="">Select destination scene</option>';
+
+            scenes.forEach((destinationScene) => {
+                const option = document.createElement("option");
+                option.value = destinationScene.id;
+                option.textContent = destinationScene.title;
+                destinationSelect.appendChild(option);
+            });
+
+            const saveButton = document.createElement("button");
+            saveButton.type = "submit";
+            saveButton.textContent = "Add Choice";
+
+            choiceForm.append(choiceInput, destinationSelect, saveButton);
+
+            choiceForm.addEventListener("submit", async (event) => {
+                event.preventDefault();
+
+                await createChoice(
+                    scene.id,
+                    choiceInput.value.trim(),
+                    Number(destinationSelect.value),
+                    storyId
+                );
+            });
+
+            sceneCard.appendChild(choiceForm);
+            scenesContainer.appendChild(sceneCard);
+        }
+    } catch (error) {
+        scenesContainer.innerHTML =
+            "<p>Could not load scenes or choices.</p>";
+        console.error(error);
+    }
+}
+
+// Create a new choice
+async function createChoice(fromSceneId, text, toSceneId, storyId) {
+    if (!text || !toSceneId) {
+        alert("Please enter choice text and select a destination.");
+        return;
     }
 
-    const scenes = await response.json();
+    try {
+        const response = await fetch(
+            `/api/scenes/${fromSceneId}/choices`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    text,
+                    toSceneId,
+                }),
+            }
+        );
 
-    scenesContainer.innerHTML = "";
+        const result = await response.json();
 
-    if (scenes.length === 0) {
-      scenesContainer.innerHTML =
-        "<p>No scenes yet. Add your first scene!</p>";
-      return;
+        if (!response.ok) {
+            throw new Error(result.error || "Could not create choice");
+        }
+
+        alert("Choice created successfully!");
+
+        await loadScenes(storyId);
+    } catch (error) {
+        alert(error.message);
+        console.error(error);
     }
+}
 
-    scenes.forEach((scene) => {
-      const sceneCard = document.createElement("div");
-      sceneCard.classList.add("story-card");
+// Delete a choice
+async function deleteChoice(choiceId, storyId) {
+    try {
+        const response = await fetch(`/api/choices/${choiceId}`, {
+            method: "DELETE",
+        });
 
-      const title = document.createElement("h4");
-      title.textContent = scene.title;
+        if (!response.ok) {
+            throw new Error("Could not delete choice");
+        }
 
-      const body = document.createElement("p");
-      body.textContent = scene.body;
+        alert("Choice deleted successfully!");
 
-      const ending = document.createElement("p");
-      ending.textContent = scene.isEnding
-        ? "Ending scene"
-        : "Normal scene";
-
-      const editButton = document.createElement("button");
-      editButton.textContent = "Edit Scene";
-
-      editButton.addEventListener("click", () => {
-        editScene(scene);
-      });
-
-      sceneCard.append(title, body, ending, editButton);
-      scenesContainer.appendChild(sceneCard);
-    });
-  } catch (error) {
-    scenesContainer.innerHTML = "<p>Could not load scenes.</p>";
-    console.error(error);
-  }
+        await loadScenes(storyId);
+    } catch (error) {
+        alert(error.message);
+        console.error(error);
+    }
 }
 
 // Show the form for creating a scene
 addSceneBtn.addEventListener("click", () => {
-  resetSceneForm();
+    resetSceneForm();
 
-  sceneForm.hidden = false;
-  sceneTitle.focus();
+    sceneForm.hidden = false;
+    sceneTitle.focus();
 });
 
 // Prepare the form for editing a scene
 function editScene(scene) {
-  editingSceneId = scene.id;
+    editingSceneId = scene.id;
 
-  sceneTitle.value = scene.title;
-  sceneBody.value = scene.body;
-  sceneEnding.checked = scene.isEnding;
+    sceneTitle.value = scene.title;
+    sceneBody.value = scene.body;
+    sceneEnding.checked = scene.isEnding;
 
-  sceneForm.querySelector("h4").textContent = "Edit Scene";
-  sceneForm.querySelector('button[type="submit"]').textContent =
-    "Update Scene";
+    sceneForm.querySelector("h4").textContent = "Edit Scene";
+    sceneForm.querySelector('button[type="submit"]').textContent =
+        "Update Scene";
 
-  sceneForm.hidden = false;
+    sceneForm.hidden = false;
 
-  sceneForm.scrollIntoView({
-    behavior: "smooth",
-    block: "center",
-  });
+    sceneForm.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+    });
 
-  sceneTitle.focus();
+    sceneTitle.focus();
 }
 
 // Reset the scene form
 function resetSceneForm() {
-  editingSceneId = null;
+    editingSceneId = null;
 
-  sceneForm.reset();
+    sceneForm.reset();
 
-  sceneForm.querySelector("h4").textContent = "Create a New Scene";
-  sceneForm.querySelector('button[type="submit"]').textContent =
-    "Save Scene";
+    sceneForm.querySelector("h4").textContent = "Create a New Scene";
+    sceneForm.querySelector('button[type="submit"]').textContent =
+        "Save Scene";
 
-  sceneForm.hidden = true;
+    sceneForm.hidden = true;
 }
 
 // Cancel scene creation or editing
 cancelSceneBtn.addEventListener("click", () => {
-  resetSceneForm();
+    resetSceneForm();
 });
 
 // Create or update a scene
 sceneForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
+    event.preventDefault();
 
-  if (!currentStoryId) {
-    return;
-  }
-
-  const title = sceneTitle.value.trim();
-  const body = sceneBody.value.trim();
-  const isEnding = sceneEnding.checked;
-
-  if (!title || !body) {
-    alert("Please enter a scene title and content.");
-    return;
-  }
-
-  const isEditing = editingSceneId !== null;
-
-  const url = isEditing
-    ? `/api/scenes/${editingSceneId}`
-    : `/api/stories/${currentStoryId}/scenes`;
-
-  const method = isEditing ? "PATCH" : "POST";
-
-  try {
-    const response = await fetch(url, {
-      method,
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        title,
-        body,
-        isEnding,
-      }),
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        result.error ||
-          (isEditing
-            ? "Could not update scene"
-            : "Could not create scene")
-      );
+    if (!currentStoryId) {
+        return;
     }
 
-    alert(
-      isEditing
-        ? "Scene updated successfully!"
-        : "Scene created successfully!"
-    );
+    const title = sceneTitle.value.trim();
+    const body = sceneBody.value.trim();
+    const isEnding = sceneEnding.checked;
 
-    resetSceneForm();
+    if (!title || !body) {
+        alert("Please enter a scene title and content.");
+        return;
+    }
 
-    await loadScenes(currentStoryId);
-  } catch (error) {
-    alert(error.message);
-    console.error(error);
-  }
+    const isEditing = editingSceneId !== null;
+
+    const url = isEditing
+        ? `/api/scenes/${editingSceneId}`
+        : `/api/stories/${currentStoryId}/scenes`;
+
+    const method = isEditing ? "PATCH" : "POST";
+
+    try {
+        const response = await fetch(url, {
+            method,
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                title,
+                body,
+                isEnding,
+            }),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.error ||
+                (isEditing
+                    ? "Could not update scene"
+                    : "Could not create scene")
+            );
+        }
+
+        alert(
+            isEditing
+                ? "Scene updated successfully!"
+                : "Scene created successfully!"
+        );
+
+        resetSceneForm();
+
+        await loadScenes(currentStoryId);
+    } catch (error) {
+        alert(error.message);
+        console.error(error);
+    }
 });
 
 // Save story changes
 storyForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
+    event.preventDefault();
 
-  if (!currentStoryId) {
-    return;
-  }
-
-  try {
-    const response = await fetch(`/api/stories/${currentStoryId}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        title: storyTitle.value.trim(),
-        summary: storySummary.value.trim(),
-      }),
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.error || "Could not update story");
+    if (!currentStoryId) {
+        return;
     }
 
-    alert("Story updated successfully!");
+    try {
+        const response = await fetch(`/api/stories/${currentStoryId}`, {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                title: storyTitle.value.trim(),
+                summary: storySummary.value.trim(),
+            }),
+        });
 
-    await loadStories();
-  } catch (error) {
-    alert(error.message);
-    console.error(error);
-  }
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Could not update story");
+        }
+
+        alert("Story updated successfully!");
+
+        await loadStories();
+    } catch (error) {
+        alert(error.message);
+        console.error(error);
+    }
 });
 
 // Return to the story list
 backButton.addEventListener("click", () => {
-  storyEditor.hidden = true;
-  storyList.hidden = false;
+    storyEditor.hidden = true;
+    storyList.hidden = false;
 
-  currentStoryId = null;
+    currentStoryId = null;
 
-  resetSceneForm();
+    resetSceneForm();
 
-  loadStories();
+    loadStories();
 });
 
 // Create story button
