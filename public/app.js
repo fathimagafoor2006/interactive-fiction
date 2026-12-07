@@ -9,7 +9,7 @@ const storyEditor = document.getElementById("story-editor");
 const storyForm = document.getElementById("story-form");
 const storyTitle = document.getElementById("story-title");
 const storySummary = document.getElementById("story-summary");
-
+const startSceneSelect = document.getElementById("start-scene");
 const backButton = document.getElementById("back-to-stories-btn");
 
 // Scene elements
@@ -134,6 +134,8 @@ async function openStoryEditor(storyId) {
         resetSceneForm();
 
         await loadScenes(storyId);
+
+        startSceneSelect.value = story.startSceneId || "";
     } catch (error) {
         alert(error.message);
         console.error(error);
@@ -152,7 +154,16 @@ async function loadScenes(storyId) {
         }
 
         const scenes = await response.json();
+        // Fill the starting scene dropdown
+        startSceneSelect.innerHTML =
+            '<option value="">Select a starting scene</option>';
 
+        scenes.forEach((scene) => {
+            const option = document.createElement("option");
+            option.value = scene.id;
+            option.textContent = scene.title;
+            startSceneSelect.appendChild(option);
+        });
         scenesContainer.innerHTML = "";
 
         if (scenes.length === 0) {
@@ -468,6 +479,9 @@ storyForm.addEventListener("submit", async (event) => {
             body: JSON.stringify({
                 title: storyTitle.value.trim(),
                 summary: storySummary.value.trim(),
+                ...(startSceneSelect.value && {
+                    startSceneId: Number(startSceneSelect.value),
+                }),
             }),
         });
 
