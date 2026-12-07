@@ -548,7 +548,4 @@ app.post("/api/plays/:id/choices", async (req, res) => {
   }
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
-});
+export default app;
