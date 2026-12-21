@@ -28,7 +28,7 @@
 
         <!-- Story Editor -->
         <section id="story-editor" hidden>
-            <button id="back-to-stories-btn">← Back to Stories</button>
+            <button id="back-to-stories-btn">Back to Stories</button>
 
             <h2>Edit Story</h2>
 
@@ -36,24 +36,39 @@
             <form id="story-form">
                 <label for="story-title">Story Title</label>
 
-                <input type="text" id="story-title" placeholder="Enter story title" required />
+                <input
+                    type="text"
+                    id="story-title"
+                    placeholder="Enter story title"
+                    required
+                />
 
                 <label for="story-summary">Story Description</label>
 
-                <textarea id="story-summary" placeholder="Describe your story"></textarea>
+                <textarea
+                    id="story-summary"
+                    placeholder="Describe your story"
+                ></textarea>
+
                 <label for="start-scene">Starting Scene</label>
 
                 <select id="start-scene">
                     <option value="">Select a starting scene</option>
                 </select>
+
                 <button type="submit">Save Story</button>
+
+                <button type="button" id="publish-story-btn">
+                    Publish Story
+                </button>
+
+                <div id="publish-result" role="status"></div>
             </form>
 
             <!-- Scenes Section -->
             <div id="scenes-section">
                 <h3>Scenes</h3>
 
-                <!-- Add Scene Button -->
                 <button id="add-scene-btn" type="button">
                     + Add New Scene
                 </button>
@@ -64,11 +79,20 @@
 
                     <label for="scene-title">Scene Title</label>
 
-                    <input type="text" id="scene-title" placeholder="Enter scene title" required />
+                    <input
+                        type="text"
+                        id="scene-title"
+                        placeholder="Enter scene title"
+                        required
+                    />
 
                     <label for="scene-body">Scene Content</label>
 
-                    <textarea id="scene-body" placeholder="Write what happens in this scene..." required></textarea>
+                    <textarea
+                        id="scene-body"
+                        placeholder="Write what happens in this scene..."
+                        required
+                    ></textarea>
 
                     <label class="checkbox-label" for="scene-ending">
                         <input type="checkbox" id="scene-ending" />
@@ -90,6 +114,25 @@
                 <!-- Choices will be displayed inside each scene -->
             </div>
         </section>
+
+        <!-- Player Screen -->
+        <section id="player-screen" hidden>
+            <button id="back-to-player-stories-btn">
+                Back to Stories
+            </button>
+
+            <h2 id="player-story-title"></h2>
+
+            <div id="player-scene">
+                <h3 id="player-scene-title"></h3>
+                <p id="player-scene-body"></p>
+            </div>
+
+            <div id="player-choices"></div>
+
+            <p id="player-status" role="status"></p>
+        </section>
+
     </main>
 
     <script src="app.js"></script>

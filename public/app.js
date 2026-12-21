@@ -11,6 +11,8 @@ const storyTitle = document.getElementById("story-title");
 const storySummary = document.getElementById("story-summary");
 const startSceneSelect = document.getElementById("start-scene");
 const backButton = document.getElementById("back-to-stories-btn");
+const publishStoryBtn = document.getElementById("publish-story-btn");
+const publishResult = document.getElementById("publish-result");
 
 // Scene elements
 const scenesContainer = document.getElementById("scenes-container");
@@ -21,9 +23,21 @@ const sceneBody = document.getElementById("scene-body");
 const sceneEnding = document.getElementById("scene-ending");
 const cancelSceneBtn = document.getElementById("cancel-scene-btn");
 
+// Player screen elements
+const playerScreen = document.getElementById("player-screen");
+const playerStoryTitle = document.getElementById("player-story-title");
+const playerSceneTitle = document.getElementById("player-scene-title");
+const playerSceneBody = document.getElementById("player-scene-body");
+const playerChoices = document.getElementById("player-choices");
+const playerStatus = document.getElementById("player-status");
+const backToPlayerStoriesBtn = document.getElementById(
+    "back-to-player-stories-btn"
+);
+
 // Application state
 let currentStoryId = null;
 let editingSceneId = null;
+let currentPlayId = null;
 
 // Display all stories
 async function loadStories() {
@@ -68,6 +82,20 @@ async function loadStories() {
             });
 
             storyCard.append(title, summary, status, editButton);
+
+            // Show Play button only for published stories
+            if (story.published) {
+                const playButton = document.createElement("button");
+                playButton.textContent = "Play Story";
+                playButton.type = "button";
+
+                playButton.addEventListener("click", () => {
+                    startStory(story);
+                });
+
+                storyCard.appendChild(playButton);
+            }
+
             storiesContainer.appendChild(storyCard);
         });
     } catch (error) {
@@ -129,9 +157,13 @@ async function openStoryEditor(storyId) {
         storySummary.value = story.summary || "";
 
         storyList.hidden = true;
+        playerScreen.hidden = true;
         storyEditor.hidden = false;
 
         resetSceneForm();
+
+        publishResult.textContent = "";
+        publishResult.className = "";
 
         await loadScenes(storyId);
 
@@ -154,6 +186,7 @@ async function loadScenes(storyId) {
         }
 
         const scenes = await response.json();
+
         // Fill the starting scene dropdown
         startSceneSelect.innerHTML =
             '<option value="">Select a starting scene</option>';
@@ -164,6 +197,7 @@ async function loadScenes(storyId) {
             option.textContent = scene.title;
             startSceneSelect.appendChild(option);
         });
+
         scenesContainer.innerHTML = "";
 
         if (scenes.length === 0) {
@@ -221,15 +255,20 @@ async function loadScenes(storyId) {
                 );
 
                 const choiceText = document.createElement("span");
-                choiceText.textContent = `${choice.text} → ${destination ? destination.title : "Unknown scene"
-                    }`;
+                choiceText.textContent = `${choice.text} → ${
+                    destination ? destination.title : "Unknown scene"
+                }`;
 
                 const deleteButton = document.createElement("button");
                 deleteButton.textContent = "Delete";
                 deleteButton.type = "button";
 
                 deleteButton.addEventListener("click", async () => {
-                    if (confirm("Are you sure you want to delete this choice?")) {
+                    if (
+                        confirm(
+                            "Are you sure you want to delete this choice?"
+                        )
+                    ) {
                         await deleteChoice(choice.id, storyId);
                     }
                 });
@@ -441,9 +480,9 @@ sceneForm.addEventListener("submit", async (event) => {
         if (!response.ok) {
             throw new Error(
                 result.error ||
-                (isEditing
-                    ? "Could not update scene"
-                    : "Could not create scene")
+                    (isEditing
+                        ? "Could not update scene"
+                        : "Could not create scene")
             );
         }
 
@@ -500,7 +539,7 @@ storyForm.addEventListener("submit", async (event) => {
     }
 });
 
-// Return to the story list
+// Return to the story list from the editor
 backButton.addEventListener("click", () => {
     storyEditor.hidden = true;
     storyList.hidden = false;
@@ -514,6 +553,220 @@ backButton.addEventListener("click", () => {
 
 // Create story button
 createStoryBtn.addEventListener("click", createStory);
+
+// Publish the current story
+publishStoryBtn.addEventListener("click", async () => {
+    if (!currentStoryId) {
+        return;
+    }
+
+    publishResult.textContent = "Checking story...";
+    publishResult.className = "";
+
+    publishStoryBtn.disabled = true;
+
+    try {
+        const response = await fetch(
+            `/api/stories/${currentStoryId}/publish`,
+            {
+                method: "POST",
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            const details = result.details;
+
+            let message = result.error || "Could not publish story.";
+
+            if (details) {
+                if (details.unreachable?.length > 0) {
+                    message += "\n\nUnreachable scenes:\n";
+                    message += details.unreachable
+                        .map((scene) => `- ${scene.title}`)
+                        .join("\n");
+                }
+
+                if (details.deadEnds?.length > 0) {
+                    message += "\n\nScenes without choices:\n";
+                    message += details.deadEnds
+                        .map((scene) => `- ${scene.title}`)
+                        .join("\n");
+                }
+            }
+
+            throw new Error(message);
+        }
+
+        publishResult.textContent = "Story published successfully!";
+        publishResult.className = "publish-success";
+
+        await loadStories();
+    } catch (error) {
+        publishResult.textContent = error.message;
+        publishResult.className = "publish-error";
+
+        console.error(error);
+    } finally {
+        publishStoryBtn.disabled = false;
+    }
+});
+
+// Start a new playthrough
+async function startStory(story) {
+    playerStatus.textContent = "Starting story...";
+    playerChoices.innerHTML = "";
+
+    storyList.hidden = true;
+    storyEditor.hidden = true;
+    playerScreen.hidden = false;
+
+    playerStoryTitle.textContent = story.title;
+
+    try {
+        const response = await fetch("/api/plays", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                storyId: story.id,
+            }),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Could not start story");
+        }
+
+        currentPlayId = result.id;
+
+        await loadCurrentScene();
+    } catch (error) {
+        playerStatus.textContent = error.message;
+        console.error(error);
+    }
+}
+
+// Load the current scene of a playthrough
+async function loadCurrentScene() {
+    if (!currentPlayId) {
+        return;
+    }
+
+    playerStatus.textContent = "Loading scene...";
+    playerChoices.innerHTML = "";
+
+    try {
+        const response = await fetch(`/api/plays/${currentPlayId}`);
+        const play = await response.json();
+
+        if (!response.ok) {
+            throw new Error(play.error || "Could not load scene");
+        }
+
+        const scene = play.scene;
+
+        playerSceneTitle.textContent = scene.title;
+        playerSceneBody.textContent = scene.body;
+
+        playerStatus.textContent = "";
+
+        // If this is an ending scene, show an ending message
+        if (scene.isEnding) {
+            playerStatus.textContent = "The End.";
+            return;
+        }
+
+        const choices = scene.outgoingChoices || [];
+
+        if (choices.length === 0) {
+            playerStatus.textContent = "There are no choices available.";
+            return;
+        }
+
+        // Display available choices
+        choices.forEach((choice) => {
+            const choiceButton = document.createElement("button");
+
+            choiceButton.type = "button";
+            choiceButton.textContent = choice.text;
+
+            choiceButton.addEventListener("click", () => {
+                selectChoice(choice.id);
+            });
+
+            playerChoices.appendChild(choiceButton);
+        });
+    } catch (error) {
+        playerStatus.textContent = error.message;
+        console.error(error);
+    }
+}
+
+// Select a choice and advance to the next scene
+async function selectChoice(choiceId) {
+    if (!currentPlayId) {
+        return;
+    }
+
+    playerStatus.textContent = "Moving to the next scene...";
+
+    const buttons = playerChoices.querySelectorAll("button");
+
+    buttons.forEach((button) => {
+        button.disabled = true;
+    });
+
+    try {
+        const response = await fetch(
+            `/api/plays/${currentPlayId}/choices`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    choiceId,
+                }),
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Could not select choice");
+        }
+
+        await loadCurrentScene();
+    } catch (error) {
+        playerStatus.textContent = error.message;
+
+        buttons.forEach((button) => {
+            button.disabled = false;
+        });
+
+        console.error(error);
+    }
+}
+
+// Return to the story list from the player
+backToPlayerStoriesBtn.addEventListener("click", () => {
+    playerScreen.hidden = true;
+    storyEditor.hidden = true;
+    storyList.hidden = false;
+
+    currentPlayId = null;
+
+    playerSceneTitle.textContent = "";
+    playerSceneBody.textContent = "";
+    playerChoices.innerHTML = "";
+    playerStatus.textContent = "";
+
+    loadStories();
+});
 
 // Load stories when the page opens
 loadStories();
