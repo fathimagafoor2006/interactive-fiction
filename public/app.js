@@ -469,7 +469,10 @@ sceneForm.addEventListener("submit", async (event) => {
     const isEnding = sceneEnding.checked;
 
     if (!title || !body) {
-        alert("Please enter a scene title and content.");
+        const message = document.createElement("p");
+        message.textContent = "Please enter a scene title and content.";
+        message.setAttribute("role", "alert");
+        sceneForm.prepend(message);
         return;
     }
 
@@ -505,21 +508,26 @@ sceneForm.addEventListener("submit", async (event) => {
             );
         }
 
-        alert(
-            isEditing
-                ? "Scene updated successfully!"
-                : "Scene created successfully!"
-        );
-
         resetSceneForm();
 
         await loadScenes(currentStoryId);
+
+        const message = document.createElement("p");
+        message.textContent = isEditing
+            ? "Scene updated successfully!"
+            : "Scene created successfully!";
+        message.setAttribute("role", "status");
+        scenesContainer.prepend(message);
+
     } catch (error) {
-        alert(error.message);
+        const message = document.createElement("p");
+        message.textContent = error.message;
+        message.setAttribute("role", "alert");
+        scenesContainer.prepend(message);
+
         console.error(error);
     }
 });
-
 // Save story changes
 storyForm.addEventListener("submit", async (event) => {
     event.preventDefault();
