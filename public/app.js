@@ -557,15 +557,22 @@ storyForm.addEventListener("submit", async (event) => {
             throw new Error(result.error || "Could not update story");
         }
 
-        alert("Story updated successfully!");
-
         await loadStories();
+
+        const message = document.createElement("p");
+        message.textContent = "Story updated successfully!";
+        message.setAttribute("role", "status");
+        storyForm.prepend(message);
+
     } catch (error) {
-        alert(error.message);
+        const message = document.createElement("p");
+        message.textContent = error.message;
+        message.setAttribute("role", "alert");
+        storyForm.prepend(message);
+
         console.error(error);
     }
 });
-
 // Return to the story list from the editor
 backButton.addEventListener("click", () => {
     storyEditor.hidden = true;
