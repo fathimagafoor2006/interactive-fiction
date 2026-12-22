@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node start.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "setup": "prisma migrate deploy && prisma generate"
   },
   "keywords": [],
   "author": "",
