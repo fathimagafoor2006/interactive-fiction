@@ -309,6 +309,56 @@ app.patch("/api/scenes/:id", async (req, res) => {
   }
 });
 
+// DELETE a scene
+app.delete("/api/scenes/:id", async (req, res) => {
+    try {
+        const sceneId = Number(req.params.id);
+
+        if (!Number.isInteger(sceneId) || sceneId <= 0) {
+            return res.status(400).json({
+                error: "Invalid scene ID",
+            });
+        }
+
+        const scene = await prisma.scene.findUnique({
+            where: { id: sceneId },
+            include: {
+                incomingChoices: true,
+                plays: true,
+            },
+        });
+
+        if (!scene) {
+            return res.status(404).json({
+                error: "Scene not found",
+            });
+        }
+
+        if (scene.incomingChoices.length > 0) {
+            return res.status(409).json({
+                error: "Cannot delete this scene because other choices point to it",
+            });
+        }
+
+        if (scene.plays.length > 0) {
+            return res.status(409).json({
+                error: "Cannot delete this scene because it is used by a playthrough",
+            });
+        }
+
+        await prisma.scene.delete({
+            where: { id: sceneId },
+        });
+
+        res.status(204).send();
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            error: "Could not delete scene",
+        });
+    }
+});
+
 // CREATE a choice
 app.post("/api/scenes/:id/choices", async (req, res) => {
   try {
