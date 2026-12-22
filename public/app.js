@@ -143,6 +143,14 @@ async function createStory() {
 
 // Open the story editor
 async function openStoryEditor(storyId) {
+    storyList.hidden = true;
+    playerScreen.hidden = true;
+    storyEditor.hidden = false;
+
+    scenesContainer.innerHTML = "<p>Loading story...</p>";
+    publishResult.textContent = "";
+    publishResult.className = "";
+
     try {
         const response = await fetch(`/api/stories/${storyId}`);
         const story = await response.json();
@@ -156,20 +164,13 @@ async function openStoryEditor(storyId) {
         storyTitle.value = story.title;
         storySummary.value = story.summary || "";
 
-        storyList.hidden = true;
-        playerScreen.hidden = true;
-        storyEditor.hidden = false;
-
         resetSceneForm();
-
-        publishResult.textContent = "";
-        publishResult.className = "";
 
         await loadScenes(storyId);
 
         startSceneSelect.value = story.startSceneId || "";
     } catch (error) {
-        alert(error.message);
+        scenesContainer.textContent = error.message;
         console.error(error);
     }
 }
@@ -255,9 +256,8 @@ async function loadScenes(storyId) {
                 );
 
                 const choiceText = document.createElement("span");
-                choiceText.textContent = `${choice.text} → ${
-                    destination ? destination.title : "Unknown scene"
-                }`;
+                choiceText.textContent = `${choice.text} → ${destination ? destination.title : "Unknown scene"
+                    }`;
 
                 const deleteButton = document.createElement("button");
                 deleteButton.textContent = "Delete";
@@ -326,8 +326,7 @@ async function loadScenes(storyId) {
             scenesContainer.appendChild(sceneCard);
         }
     } catch (error) {
-        scenesContainer.innerHTML =
-            "<p>Could not load scenes or choices.</p>";
+        scenesContainer.textContent = error.message;
         console.error(error);
     }
 }
@@ -335,7 +334,11 @@ async function loadScenes(storyId) {
 // Create a new choice
 async function createChoice(fromSceneId, text, toSceneId, storyId) {
     if (!text || !toSceneId) {
-        alert("Please enter choice text and select a destination.");
+        const message = document.createElement("p");
+        message.textContent =
+            "Please enter choice text and select a destination.";
+        message.setAttribute("role", "alert");
+        scenesContainer.prepend(message);
         return;
     }
 
@@ -360,11 +363,19 @@ async function createChoice(fromSceneId, text, toSceneId, storyId) {
             throw new Error(result.error || "Could not create choice");
         }
 
-        alert("Choice created successfully!");
-
         await loadScenes(storyId);
+
+        const message = document.createElement("p");
+        message.textContent = "Choice created successfully!";
+        message.setAttribute("role", "status");
+        scenesContainer.prepend(message);
+
     } catch (error) {
-        alert(error.message);
+        const message = document.createElement("p");
+        message.textContent = error.message;
+        message.setAttribute("role", "alert");
+        scenesContainer.prepend(message);
+
         console.error(error);
     }
 }
@@ -380,11 +391,19 @@ async function deleteChoice(choiceId, storyId) {
             throw new Error("Could not delete choice");
         }
 
-        alert("Choice deleted successfully!");
-
         await loadScenes(storyId);
+
+        const message = document.createElement("p");
+        message.textContent = "Choice deleted successfully!";
+        message.setAttribute("role", "status");
+        scenesContainer.prepend(message);
+
     } catch (error) {
-        alert(error.message);
+        const message = document.createElement("p");
+        message.textContent = error.message;
+        message.setAttribute("role", "alert");
+        scenesContainer.prepend(message);
+
         console.error(error);
     }
 }
@@ -480,9 +499,9 @@ sceneForm.addEventListener("submit", async (event) => {
         if (!response.ok) {
             throw new Error(
                 result.error ||
-                    (isEditing
-                        ? "Could not update scene"
-                        : "Could not create scene")
+                (isEditing
+                    ? "Could not update scene"
+                    : "Could not create scene")
             );
         }
 
