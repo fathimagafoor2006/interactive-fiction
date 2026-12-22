@@ -371,3 +371,41 @@ button:hover {
     color: #721c24;
     border: 1px solid #f5c6cb;
 }
+
+/* Create Story Form */
+
+#stories-container > form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  width: 100%;
+  padding: 25px;
+  background-color: #fff5fc;
+  border: 2px solid #f3c5e9;
+  border-radius: 12px;
+  grid-column: 1 / -1;
+}
+
+#stories-container > form input {
+  flex: 1;
+  min-width: 250px;
+  padding: 17px;
+  font-size: 20px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  outline-color: #c354ad;
+}
+
+#stories-container > form button {
+  padding: 17px 28px;
+  font-size: 18px;
+}
+
+#stories-container > form button[type="button"] {
+  background-color: #777;
+}
+
+#stories-container > form button[type="button"]:hover {
+  background-color: #555;
+}

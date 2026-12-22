@@ -107,38 +107,78 @@ async function loadStories() {
 }
 
 // Create a new story
-async function createStory() {
-    const title = prompt("Enter your story title:");
+function createStory() {
+    const form = document.createElement("form");
 
-    if (!title || !title.trim()) {
-        return;
-    }
+    const titleInput = document.createElement("input");
+    titleInput.type = "text";
+    titleInput.placeholder = "Enter your story title";
+    titleInput.required = true;
 
-    try {
-        const response = await fetch("/api/stories", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                title: title.trim(),
-            }),
-        });
+    const submitButton = document.createElement("button");
+    submitButton.type = "submit";
+    submitButton.textContent = "Create Story";
 
-        const result = await response.json();
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.textContent = "Cancel";
 
-        if (!response.ok) {
-            throw new Error(result.error || "Could not create story");
+    form.append(titleInput, submitButton, cancelButton);
+    storiesContainer.prepend(form);
+
+    titleInput.focus();
+
+    cancelButton.addEventListener("click", () => {
+        form.remove();
+    });
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const title = titleInput.value.trim();
+
+        if (!title) {
+            titleInput.focus();
+            return;
         }
 
-        alert("Story created successfully!");
+        submitButton.disabled = true;
 
-        await loadStories();
-        await openStoryEditor(result.id);
-    } catch (error) {
-        alert(error.message);
-        console.error(error);
-    }
+        try {
+            const response = await fetch("/api/stories", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ title }),
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || "Could not create story");
+            }
+
+            form.remove();
+
+            await loadStories();
+            await openStoryEditor(result.id);
+
+            const message = document.createElement("p");
+            message.textContent = "Story created successfully!";
+            message.setAttribute("role", "status");
+            storyForm.prepend(message);
+
+        } catch (error) {
+            const message = document.createElement("p");
+            message.textContent = error.message;
+            message.setAttribute("role", "alert");
+            form.prepend(message);
+
+            submitButton.disabled = false;
+            console.error(error);
+        }
+    });
 }
 
 // Open the story editor
