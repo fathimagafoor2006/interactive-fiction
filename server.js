@@ -28,10 +28,31 @@ function errorHandler(error, req, res, next) {
     });
 }
 
-// GET all stories
+// GET all stories with pagination
 app.get("/api/stories", async (req, res, next) => {
     try {
-        const stories = await prisma.story.findMany();
+        const page = Number(req.query.page ?? 1);
+        const perPage = Number(req.query.perPage ?? 10);
+
+        if (
+            !Number.isInteger(page) ||
+            page < 1 ||
+            !Number.isInteger(perPage) ||
+            perPage < 1 ||
+            perPage > 100
+        ) {
+            return res.status(400).json({
+                error: "Invalid pagination parameters. Page must be positive and perPage must be between 1 and 100.",
+            });
+        }
+
+        const stories = await prisma.story.findMany({
+            skip: (page - 1) * perPage,
+            take: perPage,
+            orderBy: {
+                id: "asc",
+            },
+        });
 
         res.json(stories);
     } catch (error) {

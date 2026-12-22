@@ -59,4 +59,29 @@ describe("Stories API", () => {
         expect(response.status).toBe(200);
         expect(response.body.title).toBe("Story After Update");
     });
+    it("should return a limited number of stories per page", async () => {
+        const response = await request(app)
+            .get("/api/stories?page=1&perPage=2");
+
+        expect(response.status).toBe(200);
+        expect(Array.isArray(response.body)).toBe(true);
+        expect(response.body.length).toBeLessThanOrEqual(2);
+    });
+
+    it("should return the second page of stories", async () => {
+        const response = await request(app)
+            .get("/api/stories?page=2&perPage=2");
+
+        expect(response.status).toBe(200);
+        expect(Array.isArray(response.body)).toBe(true);
+        expect(response.body.length).toBeLessThanOrEqual(2);
+    });
+
+    it("should reject perPage values greater than 100", async () => {
+        const response = await request(app)
+            .get("/api/stories?page=1&perPage=101");
+
+        expect(response.status).toBe(400);
+        expect(response.body.error).toContain("Invalid pagination parameters");
+    });
 });
