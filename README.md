@@ -310,6 +310,12 @@ All implementation, database design, backend API development, frontend developme
 
 ---
 
+##  Project Presentation
+
+[View the Interactive Fiction Presentation (PDF)](https://drive.google.com/file/d/1GbApvn7kTlyiYQxPb6QomG8gx-PknmTm/view?usp=sharing)
+
+---
+
 ## Repository
 
 <p align="center">
